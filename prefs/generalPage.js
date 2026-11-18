@@ -3,6 +3,7 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 
+import {sameName} from '../colorSets.js';
 import {backupGroup} from './backup.js';
 import {colorSetGroup} from './colorSetSelector.js';
 import {
@@ -49,7 +50,9 @@ function generalColorSetGroup(context, {general, light, dark}) {
         const button = flatButton({icon_name: 'document-edit-symbolic', tooltip_text: 'Edit'});
         button.connect('clicked', () => {
             close();
-            colorSetDialog(context, name => general.taken(name), (name, l, d) => {
+            // Editing may change only the case of the name.
+            const takenByOther = name => !sameName(name, set.name) && general.taken(name);
+            colorSetDialog(context, takenByOther, (name, l, d) => {
                 general.save(general.own().map(other => other.name === set.name ? {name, light: l, dark: d} : other));
                 if (name !== set.name && general.activeName() === set.name)
                     general.setActive(name);

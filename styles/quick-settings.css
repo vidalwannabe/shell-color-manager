@@ -216,9 +216,6 @@
   background-color: st-mix({{focus}}, {{shade}}({{qs-button}}, 9%), 5%);
 }
 .quick-toggle-menu:insensitive {
-  background-color: {{unshade}}({{qs-button}}, 3%);
-}
-.quick-toggle-menu:insensitive {
   background-color: {{qs-button}};
 }
 .quick-toggle-menu .popup-menu-item:hover,
@@ -305,9 +302,6 @@
 }
 .quick-toggle-menu.scm-active:active:focus {
   background-color: st-mix({{focus}}, {{shade}}({{qs-active}}, 9%), 5%);
-}
-.quick-toggle-menu.scm-active:insensitive {
-  background-color: {{unshade}}({{qs-active}}, 3%);
 }
 .quick-toggle-menu.scm-active:insensitive {
   background-color: {{qs-active}};

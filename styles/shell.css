@@ -336,7 +336,6 @@
   background-color: {{dash}};
 }
 .app-folder:hover,
-.list-search-result:hover,
 .app-folder-dialog .folder-name-container .icon-button:hover,
 .page-navigation-arrow:hover {
   background-color: {{shade}}({{dash}}, 4%);

@@ -4,6 +4,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
+import {sameName} from '../colorSets.js';
 import {COLOR_WORDS, COLORS, readColor, settingsSay} from '../colors.js';
 import {colorSetGroup} from './colorSetSelector.js';
 import {colorSetDialog, flatButton} from './widgets.js';
@@ -59,7 +60,9 @@ function modeColorSetGroup(context, model, sendTo) {
             });
             actions.add_action(action);
         };
-        addAction('rename', () => colorSetDialog(context, name => model.taken(name), name => {
+        // Renaming may change only the case of the name.
+        const takenByOther = name => !sameName(name, set.name) && model.taken(name);
+        addAction('rename', () => colorSetDialog(context, takenByOther, name => {
             if (name !== set.name)
                 model.rename(set.name, name);
         }, {heading: 'Rename color set', initial: set.name, action: 'Rename'}));
