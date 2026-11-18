@@ -77,8 +77,9 @@ export const COLOR_WORDS = {
     'accent-fg': {css: '-st-accent-fg-color', swatch: '#ffffff', label: 'Accent text color'},
 };
 
-// Accepted color codes: #rgb, #rrggbb, rgb()/rgba() or a name.
-const COLOR_RE = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\([\d\s.,]+\)|[a-z]+)$/i;
+// Accepted color codes: #rgb, #rgba, #rrggbb, #rrggbbaa, rgb()/rgba() with three numbers or
+// percentages and an optional alpha, or a name.
+const COLOR_RE = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*\d{1,3}%?(\s*,\s*\d{1,3}%?){2}(\s*,\s*(\d*\.)?\d+%?)?\s*\)|[a-z]+)$/i;
 
 // A color setting as saved: a code or a word of COLOR_WORDS. Anything else (empty, edited in
 // dconf or from an older version) counts as the color's default, so it never breaks the

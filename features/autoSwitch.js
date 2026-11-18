@@ -69,15 +69,16 @@ export class AutoSwitch {
         }
     }
 
-    // The most recent switch time before `now` (unix time) and the mode it turns on.
+    // The most recent switch time before `now` (unix time) and the mode it turns on. Times
+    // are read on the clock of each day, so they stay right on daylight saving days.
     _latestSwitch(now) {
         const [first, second] = this._times();
         const firstDark = this._settings.get_string('auto-switch-1-mode') === 'dark';
-        const midnight = GLib.DateTime.new_local(now.get_year(), now.get_month(), now.get_day_of_month(), 0, 0, 0);
+        const nowMinutes = now.get_hour() * 60 + now.get_minute();
         const switches = [[first, firstDark], [second, !firstDark]].map(([minutes, dark]) => {
-            let moment = midnight.add_minutes(minutes);
-            if (moment.compare(now) > 0)
-                moment = moment.add_days(-1);
+            const day = minutes > nowMinutes ? now.add_days(-1) : now;
+            const moment = GLib.DateTime.new_local(day.get_year(), day.get_month(), day.get_day_of_month(),
+                Math.floor(minutes / 60), minutes % 60, 0);
             return {time: moment.to_unix(), scheme: dark ? 'prefer-dark' : 'prefer-light'};
         });
         return switches[0].time >= switches[1].time ? switches[0] : switches[1];

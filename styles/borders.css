@@ -234,6 +234,16 @@
   box-shadow: inset 0 0 0 1px {{border}};
 }
 
+/* The close buttons of Dock Manager's window previews: St smears an inset line on a circle
+ * this small over two or three pixels, so they get a real border. GNOME gives them a 2px
+ * transparent border; the 1px border plus margin keep their size and place. */
+.scm-add-borders .window-close.dock-window-preview-close {
+  border: 1px solid {{border}};
+  width: 20px;
+  height: 20px;
+  margin: 2px;
+}
+
 /* Not inside the menus of toggles that are on: they take the active colors. */
 .scm-add-borders .quick-toggle-menu.scm-active .popup-menu-item:hover,
 .scm-add-borders .quick-toggle-menu.scm-active .popup-menu-item:selected,

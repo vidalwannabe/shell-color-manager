@@ -99,7 +99,12 @@ function readSettingsFile(settings, file, uuid) {
         const text = data.settings[key];
         if (typeof text !== 'string')
             return [key, null];
-        const value = GLib.Variant.parse(schema.get_key(key).get_value_type(), text, null, null);
+        let value;
+        try {
+            value = GLib.Variant.parse(schema.get_key(key).get_value_type(), text, null, null);
+        } catch {
+            throw new Error(`invalid value for ${key}`);
+        }
         if (!schema.get_key(key).range_check(value))
             throw new Error(`invalid value for ${key}`);
         // Color set lists must be JSON lists, or "Replace all" would wipe them.
@@ -117,16 +122,19 @@ function readSettingsFile(settings, file, uuid) {
     }));
 }
 
-// Replaces every setting; keys missing from the file go back to their default.
+// Replaces every setting; keys missing from the file go back to their default. The writes
+// go out as one change through a settings object of their own: a Gio.Settings never leaves
+// delay mode, so delaying the window's own one would hold back every later change.
 function replaceAll(settings, values) {
-    settings.delay();
+    const batch = new Gio.Settings({settings_schema: settings.settings_schema});
+    batch.delay();
     for (const [key, value] of values) {
         if (value)
-            settings.set_value(key, value);
+            batch.set_value(key, value);
         else
-            settings.reset(key);
+            batch.reset(key);
     }
-    settings.apply();
+    batch.apply();
 }
 
 // Adds the file's own color sets without removing or overwriting anything. One already

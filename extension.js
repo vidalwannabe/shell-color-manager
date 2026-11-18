@@ -97,7 +97,11 @@ export default class ShellColorManager extends Extension {
         // The features of the General tab, each in its own file. Each has destroy(), and may
         // have modeChanged() to hear about light and dark mode switches.
         const isDark = () => this._isDark();
-        const openPreferences = () => this.openPreferences();
+        // The preferences never open from the lock screen.
+        const openPreferences = () => {
+            if (!Main.sessionMode.isLocked)
+                this.openPreferences();
+        };
         this._features = [
             new QuickSettingsMenus(this._settings),
             new Tweaks(this._settings),
@@ -110,7 +114,7 @@ export default class ShellColorManager extends Extension {
 
     // Called when the extension is turned off, uninstalled or updated, or when the session
     // ends; never on lock. Everything enable() set up is undone, and the color scheme goes
-    // back to GNOME's "default".
+    // back to GNOME's "default" if the extension is what made it "prefer-light".
     disable() {
         this._features.forEach(feature => feature.destroy());
         this._features = null;
@@ -122,8 +126,9 @@ export default class ShellColorManager extends Extension {
 
         this._unloadStylesheet();
         this._clearCache();
-        if (this._interface.get_string('color-scheme') === 'prefer-light')
+        if (this._madeLight && this._interface.get_string('color-scheme') === 'prefer-light')
             this._interface.set_string('color-scheme', 'default');
+        this._madeLight = false;
         syncGtk3Theme(this._interface);
         this._settings = this._interface = null;
     }
@@ -183,10 +188,13 @@ export default class ShellColorManager extends Extension {
     // ---------- Light and dark mode ----------
 
     // GNOME only gives the shell its light style with "prefer-light"; its "default" keeps
-    // the shell dark. Light mode colors are made for the light style.
+    // the shell dark. Light mode colors are made for the light style. A "prefer-light" the
+    // user chose before stays when the extension is turned off.
     _useLightShell() {
-        if (this._interface.get_string('color-scheme') === 'default')
+        if (this._interface.get_string('color-scheme') === 'default') {
+            this._madeLight = true;
             this._interface.set_string('color-scheme', 'prefer-light');
+        }
     }
 
     _modeChanged() {

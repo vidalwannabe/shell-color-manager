@@ -24,6 +24,9 @@ const TWEAK_CLASSES = {
 // Every setting a tweak depends on.
 const TWEAK_KEYS = [...new Set(Object.values(TWEAK_CLASSES).flatMap(({on = [], off = []}) => [...on, ...off]))];
 
+// cairo.FillRule.EVEN_ODD: the clip in drawEmptyPartBorder() keeps what is outside a circle.
+const CAIRO_FILL_RULE_EVEN_ODD = 1;
+
 // The CSS property that gives a slider's empty part a 1px border (see styles/borders.css).
 // GNOME draws sliders in code and has no border for them.
 const SLIDER_BORDER_PROPERTY = '-scm-slider-border-color';
@@ -89,7 +92,10 @@ export class Tweaks {
 }
 
 // Outlines the bar from the end of its filled part (under the handle) to its round end,
-// 0.5px inside, so the 1px line stays within the bar.
+// 0.5px inside, so the 1px line stays within the bar. GNOME rounds the filled part with a
+// half circle centered on that end, which reaches into the empty part; the line is clipped
+// around it so it passes under that round end instead of over it (the volume and brightness
+// pop-ups have no handle to hide it).
 function drawEmptyPartBorder(bar, color) {
     const cr = bar.get_context();
     const [width, height] = bar.get_surface_size();
@@ -101,6 +107,16 @@ function drawEmptyPartBorder(bar, color) {
     const top = (height - bar._barLevelHeight) / 2 + 0.5;
     const bottom = (height + bar._barLevelHeight) / 2 - 0.5;
 
+    // The slider draws its handle with this same context afterwards: the clip must not stay.
+    cr.save();
+    if (bar._value > 0) {
+        cr.rectangle(0, 0, width, height);
+        cr.newSubPath();
+        cr.arc(endX, height / 2, radius, 0, 2 * Math.PI);
+        cr.setFillRule(CAIRO_FILL_RULE_EVEN_ODD);
+        cr.clip();
+    }
+
     cr.moveTo(endX, top);
     cr.lineTo(arcX, top);
     if (rtl)
@@ -111,5 +127,6 @@ function drawEmptyPartBorder(bar, color) {
     cr.setSourceColor(color);
     cr.setLineWidth(1);
     cr.stroke();
+    cr.restore();
     cr.$dispose();
 }

@@ -13,6 +13,9 @@ const colorOf = (colors, name) => colors[name] ?? colors[LEGACY_COLORS[name]];
 // name stays reserved and still means the tab's own default.
 const LEGACY_DEFAULT = 'Default';
 
+// Names are compared without case, as the lists sort them: "oled" is the same name as "Oled".
+export const sameName = (a, b) => a.localeCompare(b, undefined, {sensitivity: 'base'}) === 0;
+
 // A list of color sets saved as JSON in `listKey`, after the fixed `builtIn` ones, with the
 // last applied one remembered by name in `activeKey`. isValid(set) checks a saved one.
 class SavedList {
@@ -45,16 +48,17 @@ class SavedList {
     }
 
     // A color set by name; the old "Default" is the first built-in one.
-    byName(name) {
-        return this.all().find(set => set.name === name) ?? (name === LEGACY_DEFAULT ? this.builtIn[0] : undefined);
+    byName(name, sets = this.all()) {
+        return sets.find(set => set.name === name) ?? (name === LEGACY_DEFAULT ? this.builtIn[0] : undefined);
     }
 
     save(list) {
         this._settings.set_string(this._listKey, JSON.stringify(list));
     }
 
+    // Whether `name` is in use, whatever its case.
     taken(name) {
-        return this._reserved.has(name) || this.own().some(set => set.name === name);
+        return [...this._reserved, ...this.own().map(set => set.name)].some(other => sameName(other, name));
     }
 
     // `name`, or "name (2)", "name (3)"... the first one not in use.
@@ -124,18 +128,18 @@ export class ColorSets extends SavedList {
 
     // Whether the colors set right now are those of `colors`. A missing or empty color is the
     // default one.
-    _matches(colors) {
-        return COLOR_NAMES.every(name =>
-            (colorOf(colors, name) || this._defaults[name]) === this._settings.get_string(this._key(name)));
+    _matches(colors, current = this.current()) {
+        return COLOR_NAMES.every(name => (colorOf(colors, name) || this._defaults[name]) === current[name]);
     }
 
     // The color set the current colors match, found in real time: the one applied last
     // first, otherwise any one with exactly these colors; null when none does.
     applied(sets = this.all()) {
-        const active = this.byName(this.activeName());
-        if (active && this._matches(active.colors))
+        const current = this.current();
+        const active = this.byName(this.activeName(), sets);
+        if (active && this._matches(active.colors, current))
             return active;
-        return sets.find(set => this._matches(set.colors)) ?? null;
+        return sets.find(set => this._matches(set.colors, current)) ?? null;
     }
 }
 
@@ -169,12 +173,15 @@ export class GeneralColorSets extends SavedList {
     // The general color set pairing the color sets the Light and Dark tabs show now: the one
     // applied last first, otherwise any saved pair. Recognizing one never applies it.
     applied(sets = this.all()) {
-        const light = this.light.applied()?.name;
-        const dark = this.dark.applied()?.name;
+        const lightSets = this.light.all();
+        const darkSets = this.dark.all();
+        const light = this.light.applied(lightSets)?.name;
+        const dark = this.dark.applied(darkSets)?.name;
         if (!light || !dark)
             return null;
-        const pairs = set => this.light.byName(set.light)?.name === light && this.dark.byName(set.dark)?.name === dark;
-        const active = this.byName(this.activeName());
+        const pairs = set => this.light.byName(set.light, lightSets)?.name === light &&
+            this.dark.byName(set.dark, darkSets)?.name === dark;
+        const active = this.byName(this.activeName(), sets);
         return active && pairs(active) ? active : sets.find(pairs) ?? null;
     }
 }

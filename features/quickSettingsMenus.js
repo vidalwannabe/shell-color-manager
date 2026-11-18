@@ -40,10 +40,12 @@ export class QuickSettingsMenus {
         this._menuPrototype.open = this._gnomeOpen;
         for (const toggle of this._activeToggles) {
             toggle.disconnectObject(this);
-            toggle.menu.box.remove_style_class_name(ACTIVE_MENU_CLASS);
+            toggle.menu?.box?.remove_style_class_name(ACTIVE_MENU_CLASS);
         }
-        for (const placeholder of this._fixedPlaceholders)
+        for (const placeholder of this._fixedPlaceholders) {
+            placeholder.disconnectObject(this);
             delete placeholder.get_preferred_height;
+        }
         this._setBright(false);
     }
 
@@ -91,6 +93,7 @@ export class QuickSettingsMenus {
         const placeholder = toggle?.get_parent()?.layout_manager?._overlay;
         if (overlay && placeholder && !this._fixedPlaceholders.has(placeholder)) {
             placeholder.get_preferred_height = heightAtWidth(overlay, () => overlay.width);
+            placeholder.connectObject('destroy', () => this._fixedPlaceholders.delete(placeholder), this);
             this._fixedPlaceholders.add(placeholder);
         }
 
@@ -111,8 +114,10 @@ export class QuickSettingsMenus {
             this._gnomeSetDimmed.call(Main.panel.statusArea.quickSettings.menu, false);
         } else if (!bright && this._bright) {
             prototype._setDimmed = this._gnomeSetDimmed;
-            for (const panel of this._brightPanels)
+            for (const panel of this._brightPanels) {
+                panel.disconnectObject(this);
                 delete panel._setDimmed;
+            }
             this._brightPanels.clear();
         }
         this._bright = bright;
@@ -124,6 +129,7 @@ export class QuickSettingsMenus {
         for (let panel = menu.actor; panel; panel = panel.get_parent()) {
             if (panel._dimEffect && typeof panel._setDimmed === 'function' && !this._brightPanels.has(panel)) {
                 panel._setDimmed = () => {};
+                panel.connectObject('destroy', () => this._brightPanels.delete(panel), this);
                 this._brightPanels.add(panel);
             }
         }
