@@ -12,6 +12,16 @@
 
 
 /* ======================================================================
+ * Transparent top bar: the top bar has no background, like on the lock
+ * screen. Its buttons keep their highlight.
+ * ====================================================================== */
+
+.scm-transparent-top-bar #panel {
+  background-color: transparent;
+}
+
+
+/* ======================================================================
  * Merge arrows into toggles: each arrow (›) takes its toggle's color,
  * without the gap line between them.
  * ====================================================================== */

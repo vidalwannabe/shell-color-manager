@@ -17,7 +17,7 @@ const COLOR_SET_KEYS = ['profiles', 'profiles-dark', 'general-profiles'];
 
 export function backupGroup(context, colorSets, uuid) {
     const group = new Adw.PreferencesGroup({title: 'Backup'});
-    const row = new Adw.ActionRow({title: 'Settings', subtitle: 'Exports or imports colors, color sets and options as JSON'});
+    const row = new Adw.ActionRow({title: 'Settings', subtitle: 'Color sets and option as a .JSON file'});
     const importButton = new Gtk.Button({label: 'Import', valign: Gtk.Align.CENTER});
     importButton.connect('clicked', () => importSettings(context, colorSets, uuid));
     const exportButton = new Gtk.Button({label: 'Export', valign: Gtk.Align.CENTER});
