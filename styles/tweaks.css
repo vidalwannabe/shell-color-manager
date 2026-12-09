@@ -20,6 +20,11 @@
   background-color: transparent;
 }
 
+/* No line under it either (borders.css draws it as a shadow). */
+.scm-transparent-top-bar.scm-add-borders #panel {
+  box-shadow: none;
+}
+
 
 /* ======================================================================
  * Merge arrows into toggles: each arrow (›) takes its toggle's color,
