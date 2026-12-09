@@ -77,15 +77,13 @@ function tweaksGroup(context) {
         title: 'Transition', subtitle: 'Fade duration when switching between light and dark mode. Default: 500 ms',
         max: 2000, step: 100, unit: ' ms',
     });
+    switchRow(context, group, 'transparent-top-bar', 'Transparent top bar');
     bordersRow(context, group);
-    switchRow(context, group, 'no-qs-dimming', 'Disable Quick Settings dimming',
-        'Keeps Quick Settings bright while a toggle menu is open');
+    switchRow(context, group, 'no-qs-dimming', 'Disable Quick Settings dimming');
     switchRow(context, group, 'merge-arrow-buttons', 'Merge arrows into toggles',
         "Each Quick Settings arrow (›) takes its toggle's color, without the gap line between them");
-    switchRow(context, group, 'calendar-background', 'Calendar as card',
-        'Gives the calendar the card background and removes the circles behind days');
-    switchRow(context, group, 'invert-osd-colors', 'Invert slider pop-up colors',
-        'The volume, brightness and workspace switcher pop-ups take the active button colors');
+    switchRow(context, group, 'calendar-background', 'Calendar as card');
+    switchRow(context, group, 'invert-osd-colors', 'Invert slider pop-up colors');
     return group;
 }
 
@@ -93,16 +91,13 @@ function tweaksGroup(context) {
 // others off. The Borders color shows in the Light and Dark mode tabs while Change
 // border colors applies.
 function bordersRow(context, group) {
-    const expander = expanderSwitchRow(context, group, 'customize-borders', 'Customize borders',
-        'Adds, recolors or removes the borders of the shell');
+    const expander = expanderSwitchRow(context, group, 'customize-borders', 'Customize borders');
     const others = [
-        switchRow(context, expander, 'add-borders', 'Everything with border',
-            'Adds a 1px border to the dock and its icons, the top bar, menus and their hovered items, dialogs, pop-ups, cards, folders, search, notification buttons and Quick Settings'),
+        switchRow(context, expander, 'add-borders', 'Everything with border'),
         switchRow(context, expander, 'border-colors', 'Change border colors',
             'Adds a Borders color to the Light mode and Dark mode tabs, below Overview and top bar highlights'),
     ];
-    const hide = switchRow(context, expander, 'hide-borders', 'Disable borders',
-        'Removes the borders of menus and cards');
+    const hide = switchRow(context, expander, 'hide-borders', 'Disable borders');
     for (const row of others)
         hide.bind_property('active', row, 'sensitive', GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.INVERT_BOOLEAN);
 }
@@ -112,9 +107,8 @@ function bordersRow(context, group) {
 function easyAccessGroup(context) {
     const group = new Adw.PreferencesGroup({title: 'Easy access'});
     switchRow(context, group, 'background-menu-entry', 'Desktop menu entry',
-        'Adds “Shell Color Manager…” to the desktop right-click menu, below Change Background');
-    switchRow(context, group, 'quick-settings-profiles', 'Quick Settings color sets',
-        'Adds a Quick Settings button to switch the color sets of the current mode');
+        'Adds “Shell Color Manager…” to the desktop right-click menu');
+    switchRow(context, group, 'quick-settings-profiles', 'Quick Settings color sets');
     return group;
 }
 
@@ -127,8 +121,7 @@ const MODES = [['light', 'Light mode'], ['dark', 'Dark mode']];
 function autoSwitchGroup(context) {
     const {settings} = context;
     const group = new Adw.PreferencesGroup({title: 'Automatic switch'});
-    const enable = switchRow(context, group, 'auto-switch', 'Enable',
-        'Uses one mode between two times of day and the other the rest of the day');
+    const enable = switchRow(context, group, 'auto-switch', 'Enable');
 
     const row = new Adw.ActionRow({title: 'Schedule'});
     const mode = new CappedDropDown({valign: Gtk.Align.CENTER, model: Gtk.StringList.new(MODES.map(([, label]) => label))});

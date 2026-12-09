@@ -2,12 +2,12 @@
 <schemalist>
   <schema id="org.gnome.shell.extensions.shell-color-manager" path="/org/gnome/shell/extensions/shell-color-manager/">
     <!-- Light mode. An empty or unreadable color counts as its default. -->
-    <key name="color-general" type="s"><default>'#fafafb'</default><summary>Shell background</summary></key>
+    <key name="color-general" type="s"><default>'#ffffff'</default><summary>Shell background</summary></key>
     <key name="color-fg" type="s"><default>'#343437'</default><summary>Card titles and icons</summary></key>
     <key name="color-qs-fg" type="s"><default>'#343437'</default><summary>Idle button text and icons</summary></key>
     <key name="color-panel-fg" type="s"><default>'#343437'</default><summary>Shell text and icons</summary></key>
     <key name="color-fg-muted" type="s"><default>'#77767b'</default><summary>Card subtitles</summary></key>
-    <key name="color-card-buttons" type="s"><default>'#f6f5f4'</default><summary>Card buttons: the notifications' buttons</summary></key>
+    <key name="color-card-buttons" type="s"><default>'#ffffff'</default><summary>Card buttons: the notifications' buttons</summary></key>
     <key name="color-card" type="s"><default>'#e6e6e7'</default><summary>Card background</summary></key>
     <key name="color-dash" type="s"><default>'#e6e6e7'</default><summary>Overview and top bar highlights</summary></key>
     <key name="color-qs-active-fg" type="s"><default>'accent-fg'</default><summary>Active button text and icons (accent-fg: the text color GNOME uses over the accent color)</summary></key>
@@ -39,6 +39,7 @@
     <key name="active-general-profile" type="s"><default>'Default'</default><summary>Last applied general color set</summary></key>
     <!-- General tab -->
     <key name="transition-duration" type="i"><range min="0" max="2000"/><default>500</default><summary>Fade duration in ms when switching between light and dark mode</summary></key>
+    <key name="transparent-top-bar" type="b"><default>false</default><summary>The top bar has no background</summary></key>
     <key name="customize-borders" type="b"><default>false</default><summary>Apply the three border options below</summary></key>
     <key name="add-borders" type="b"><default>false</default><summary>Add a 1px border to the dock and its icons, the top bar, menus and their hovered items, dialogs, switchers, pop-ups, cards, folders, search, notification buttons and Quick Settings</summary></key>
     <key name="border-colors" type="b"><default>false</default><summary>Paint every border with the Borders color of each mode</summary></key>

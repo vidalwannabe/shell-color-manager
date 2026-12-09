@@ -16,6 +16,7 @@ export const BORDER_CLASSES = {
 };
 const TWEAK_CLASSES = {
     ...BORDER_CLASSES,
+    'scm-transparent-top-bar': {on: ['transparent-top-bar']},
     'scm-merge-arrows': {on: ['merge-arrow-buttons']},
     'scm-calendar-card': {on: ['calendar-background']},
     'scm-invert-osd': {on: ['invert-osd-colors']},
